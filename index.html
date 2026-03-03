@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice AI ROI Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #fff;
+    color: #1a1a1a;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .calc {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .calc h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .calc .subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+
+  .inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 520px) {
+    .inputs { grid-template-columns: 1fr; }
+    body { padding: 16px; }
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 4px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap .prefix,
+  .input-wrap .suffix {
+    position: absolute;
+    font-size: 13px;
+    color: #9ca3af;
+    pointer-events: none;
+  }
+
+  .input-wrap .prefix { left: 12px; }
+  .input-wrap .suffix { right: 12px; }
+
+  .field input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #f9fafb;
+    color: #1a1a1a;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus {
+    border-color: #00E3AA;
+    box-shadow: 0 0 0 1px #00E3AA;
+  }
+
+  .field input.has-prefix { padding-left: 24px; }
+  .field input.has-suffix { padding-right: 28px; }
+
+  .results {
+    background: #f9fafb;
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .results h3 {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin-bottom: 14px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .result-grid { grid-template-columns: 1fr; }
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+  }
+
+  .result-row .label {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .result-row .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .result-row .value.positive { color: #059669; }
+  .result-row .value.negative { color: #dc2626; }
+
+  .roi-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 16px;
+  }
+
+  .roi-bar .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #d1d5db;
+  }
+
+  .roi-bar .value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #00E3AA;
+  }
+</style>
+</head>
+<body>
+<div class="calc">
+  <h2>Voice AI ROI Calculator</h2>
+  <p class="subtitle">Plug in your numbers. Results update instantly.</p>
+
+  <div class="inputs">
+    <div class="field">
+      <label>Annual inbound calls</label>
+      <div class="input-wrap">
+        <input type="text" id="annualCalls" value="400000">
+      </div>
+    </div>
+    <div class="field">
+      <label>Gross profit per call</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="grossProfitPerCall" value="80" class="has-prefix">
+      </div>
+    </div>
+    <div class="field">
+      <label>Leakage reduction (absolute %)</label>
+      <div class="input-wrap">
+        <input type="text" id="leakageReductionAbsPct" value="3" class="has-suffix">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Calls handled by AI</label>
+      <div class="input-wrap">
+        <input type="text" id="handledCallsByAI" value="200000">
+      </div>
+    </div>
+    <div class="field">
+      <label>Cost per minute</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="costPerMinute" value="0.08" class="has-prefix">
+      </div>
+    </div>
+    <div class="field">
+      <label>Avg. minutes per call</label>
+      <div class="input-wrap">
+        <input type="text" id="avgMinutesPerCall" value="3">
+      </div>
+    </div>
+    <div class="field">
+      <label>Annual overhead</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" id="annualOverhead" value="52000" class="has-prefix">
+      </div>
+    </div>
+  </div>
+
+  <div class="results">
+    <h3>Results</h3>
+    <div class="result-grid">
+      <div class="result-row">
+        <span class="label">Recovered gross profit</span>
+        <span class="value" id="recoveredGrossProfit">$960,000</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Variable cost (AI minutes)</span>
+        <span class="value" id="variableCost">$48,000</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Total cost</span>
+        <span class="value" id="totalCost">$100,000</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Net impact</span>
+        <span class="value" id="netImpact">$860,000</span>
+      </div>
+    </div>
+    <div class="roi-bar">
+      <span class="label">ROI Multiple</span>
+      <span class="value" id="roiMultiple">9.6x</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const fields = [
+  'annualCalls', 'grossProfitPerCall', 'leakageReductionAbsPct',
+  'handledCallsByAI', 'costPerMinute', 'avgMinutesPerCall', 'annualOverhead'
+];
+
+function parse(id) {
+  const raw = document.getElementById(id).value.replace(/,/g, '');
+  const n = parseFloat(raw);
+  return isNaN(n) ? 0 : n;
+}
+
+function fmt(n) {
+  const abs = Math.abs(n);
+  const s = abs.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return n < 0 ? '-' + s : s;
+}
+
+function calculate() {
+  const annualCalls = parse('annualCalls');
+  const grossProfitPerCall = parse('grossProfitPerCall');
+  const leakageReductionAbsPct = parse('leakageReductionAbsPct');
+  const handledCallsByAI = parse('handledCallsByAI');
+  const costPerMinute = parse('costPerMinute');
+  const avgMinutesPerCall = parse('avgMinutesPerCall');
+  const annualOverhead = parse('annualOverhead');
+
+  const recoveredGrossProfit = annualCalls * (leakageReductionAbsPct / 100) * grossProfitPerCall;
+  const variableCost = handledCallsByAI * costPerMinute * avgMinutesPerCall;
+  const totalCost = variableCost + annualOverhead;
+  const netImpact = recoveredGrossProfit - totalCost;
+  const roiMultiple = totalCost > 0 ? recoveredGrossProfit / totalCost : 0;
+
+  document.getElementById('recoveredGrossProfit').textContent = fmt(recoveredGrossProfit);
+  document.getElementById('variableCost').textContent = fmt(variableCost);
+  document.getElementById('totalCost').textContent = fmt(totalCost);
+
+  const netEl = document.getElementById('netImpact');
+  netEl.textContent = fmt(netImpact);
+  netEl.className = 'value ' + (netImpact > 0 ? 'positive' : netImpact < 0 ? 'negative' : '');
+
+  document.getElementById('roiMultiple').textContent = roiMultiple > 0
+    ? roiMultiple.toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'x'
+    : '—';
+
+  // Resize iframe to fit content
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'roi-calc-resize', height: document.body.scrollHeight + 48 }, '*');
+  }
+}
+
+fields.forEach(function(id) {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+calculate();
+</script>
+</body>
+</html>
